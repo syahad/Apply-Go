@@ -1,0 +1,33 @@
+name: Build ApplyGo APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ekstrak proyek dari ZIP
+        run: |
+          unzip -q ApplyGo-Source.zip -d extracted
+          ls extracted/ApplyGo
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build APK debug
+        working-directory: extracted/ApplyGo
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Unggah APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApplyGo-debug-apk
+          path: extracted/ApplyGo/app/build/outputs/apk/debug/*.apk
